@@ -1,6 +1,5 @@
 const http = require('http');
 const { execFile } = require('child_process');
-const fs = require('fs');
 
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.API_KEY || 'moje-tajne-heslo-123';
@@ -18,33 +17,25 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-           const args = [
+    const baseArgs = [
         '--js-runtimes', 'node',
         '--extractor-args', 'youtube:player_client=mweb;youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416',
-        '-f', 'bestaudio/best',
-        '-g',
         '--no-playlist',
-        '--no-warnings',
-        ytUrl
+        '--no-warnings'
     ];
 
-    // Pokud máte stále uložený Secret File cookies.txt, zkopírujeme ho do /tmp a použijeme
-    if (fs.existsSync('/etc/secrets/cookies.txt')) {
-        fs.copyFileSync('/etc/secrets/cookies.txt', '/tmp/cookies.txt');
-        args.push('--cookies', '/tmp/cookies.txt');
-    }
+    const args = [...baseArgs, '-f', 'bestaudio/best', '-g', ytUrl];
 
-    args.push(ytUrl);
-
-    execFile('yt-dlp', args, { timeout: 15000 }, (err, stdout, stderr) => {
+    execFile('yt-dlp', args, { timeout: 20000 }, (err, stdout, stderr) => {
         activeJobs--;
         processNextJob();
 
-           if (err) {
+        if (err) {
             console.error(`[Chyba yt-dlp] ${ytUrl}:`, stderr || err.message);
-            // Vypíšeme dostupné formáty do logu pro diagnostiku
-            execFile('yt-dlp', ['--cookies', '/tmp/cookies.txt', '-F', ytUrl], (e2, out2) => {
-                if (out2) console.log(`[Dostupne formaty]\n${out2}`);
+            // Diagnostika přesně se stejnými parametry (POT server + mweb)
+            execFile('yt-dlp', [...baseArgs, '-F', ytUrl], (e2, out2, err2) => {
+                if (out2) console.log(`[Dostupne formaty s POT]\n${out2}`);
+                if (err2) console.log(`[Chyba formatu s POT]\n${err2}`);
             });
             if (!res.headersSent) {
                 res.writeHead(500);
