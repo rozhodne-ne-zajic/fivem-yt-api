@@ -18,7 +18,7 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-       const args = [
+        const args = [
         '-f', 'bestaudio/best',
         '-g',
         '--no-playlist',
