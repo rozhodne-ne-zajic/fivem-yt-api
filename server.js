@@ -1,11 +1,12 @@
 const http = require('http');
 const { execFile } = require('child_process');
+const fs = require('fs');
 
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.API_KEY || 'moje-tajne-heslo-123'; // Můžete si změnit
+const API_KEY = process.env.API_KEY || 'moje-tajne-heslo-123';
 
 const streamCache = new Map();
-const CACHE_TTL = 2 * 60 * 60 * 1000; // 2 hodiny
+const CACHE_TTL = 2 * 60 * 60 * 1000;
 
 let activeJobs = 0;
 const MAX_CONCURRENT_JOBS = 3;
@@ -17,14 +18,19 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-     const args = [
-        '--extractor-args', 'youtube:player_client=tv_embedded,mediaconnect',
+    const args = [
         '-f', 'bestaudio[ext=m4a]/bestaudio',
         '-g',
         '--no-playlist',
-        '--no-warnings',
-        ytUrl
+        '--no-warnings'
     ];
+
+    // Pokud existují cookies v Secret Files, použijeme je proti blokaci bota
+    if (fs.existsSync('/etc/secrets/cookies.txt')) {
+        args.push('--cookies', '/etc/secrets/cookies.txt');
+    }
+
+    args.push(ytUrl);
 
     execFile('yt-dlp', args, { timeout: 15000 }, (err, stdout, stderr) => {
         activeJobs--;
@@ -67,13 +73,11 @@ setInterval(() => {
 http.createServer((req, res) => {
     const urlObj = new URL(req.url, `http://localhost:${PORT}`);
     
-    // Health check pro Render (aby věděl, že server žije)
     if (urlObj.pathname === '/health') {
         res.writeHead(200);
         return res.end('OK');
     }
 
-    // Kontrola tajného hesla
     const key = urlObj.searchParams.get('key');
     if (key !== API_KEY) {
         res.writeHead(403);
