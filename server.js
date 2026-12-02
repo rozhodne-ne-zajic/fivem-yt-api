@@ -19,13 +19,12 @@ function processNextJob() {
     activeJobs++;
 
      const args = [
-        '--js-runtimes', 'node',
+        '--extractor-args', 'youtube:player_client=web_safari,mweb,android',
         '-f', 'bestaudio/best',
         '-g',
         '--no-playlist',
         '--no-warnings'
     ];
-
     // Pokud existují cookies v Secret Files, použijeme je proti blokaci bota
     // Zkopírujeme cookies do zapisovatelné složky /tmp, aby je yt-dlp mohl uložit bez chyby Read-only
     if (fs.existsSync('/etc/secrets/cookies.txt')) {
