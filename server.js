@@ -17,8 +17,8 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-    const args = [
-        '--extractor-args', 'youtube:player_client=android,web',
+     const args = [
+        '--extractor-args', 'youtube:player_client=tv_embedded,mediaconnect',
         '-f', 'bestaudio[ext=m4a]/bestaudio',
         '-g',
         '--no-playlist',
