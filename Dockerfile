@@ -1,4 +1,3 @@
-dockerfile
 FROM node:20-slim
 
 # Instalace Pythonu, pip, git a yt-dlp + PO Token pluginu
