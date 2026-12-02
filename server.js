@@ -18,12 +18,12 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-     const args = [
-        '--extractor-args', 'youtube:player_client=web_safari,mweb,android',
+       const args = [
         '-f', 'bestaudio/best',
         '-g',
         '--no-playlist',
-        '--no-warnings'
+        '--no-warnings',
+        ytUrl
     ];
     // Pokud existují cookies v Secret Files, použijeme je proti blokaci bota
     // Zkopírujeme cookies do zapisovatelné složky /tmp, aby je yt-dlp mohl uložit bez chyby Read-only
