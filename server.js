@@ -18,15 +18,16 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-        const args = [
+         const args = [
+        '--js-runtimes', 'node',
+        '--extractor-args', 'youtube:player_client=mweb,web_creator',
         '-f', 'bestaudio/best',
         '-g',
         '--no-playlist',
-        '--no-warnings',
-        ytUrl
+        '--no-warnings'
     ];
-    // Pokud existují cookies v Secret Files, použijeme je proti blokaci bota
-    // Zkopírujeme cookies do zapisovatelné složky /tmp, aby je yt-dlp mohl uložit bez chyby Read-only
+
+    // Pokud máte stále uložený Secret File cookies.txt, zkopírujeme ho do /tmp a použijeme
     if (fs.existsSync('/etc/secrets/cookies.txt')) {
         fs.copyFileSync('/etc/secrets/cookies.txt', '/tmp/cookies.txt');
         args.push('--cookies', '/tmp/cookies.txt');
