@@ -18,8 +18,9 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-    const args = [
-        '-f', 'bestaudio[ext=m4a]/bestaudio',
+     const args = [
+        '--js-runtimes', 'node',
+        '-f', 'bestaudio/best',
         '-g',
         '--no-playlist',
         '--no-warnings'
