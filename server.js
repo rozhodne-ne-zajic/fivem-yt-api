@@ -1,5 +1,6 @@
 const http = require('http');
 const { execFile } = require('child_process');
+const fs = require('fs');
 
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.API_KEY || 'moje-tajne-heslo-123';
@@ -23,6 +24,12 @@ function processNextJob() {
         '--no-playlist',
         '--no-warnings'
     ];
+
+    // Přidáme vaše cookies z /etc/secrets/cookies.txt (přes zapisovatelnou kopii v /tmp)
+    if (fs.existsSync('/etc/secrets/cookies.txt')) {
+        fs.copyFileSync('/etc/secrets/cookies.txt', '/tmp/cookies.txt');
+        baseArgs.push('--cookies', '/tmp/cookies.txt');
+    }
 
     const args = [...baseArgs, '-f', 'bestaudio/best', '-g', ytUrl];
 
