@@ -18,13 +18,14 @@ function processNextJob() {
     const { ytUrl, res } = jobQueue.shift();
     activeJobs++;
 
-         const args = [
+           const args = [
         '--js-runtimes', 'node',
-        '--extractor-args', 'youtube:player_client=mweb,web_creator',
+        '--extractor-args', 'youtube:player_client=mweb;youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416',
         '-f', 'bestaudio/best',
         '-g',
         '--no-playlist',
-        '--no-warnings'
+        '--no-warnings',
+        ytUrl
     ];
 
     // Pokud máte stále uložený Secret File cookies.txt, zkopírujeme ho do /tmp a použijeme
