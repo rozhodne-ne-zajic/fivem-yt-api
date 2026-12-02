@@ -38,8 +38,12 @@ function processNextJob() {
         activeJobs--;
         processNextJob();
 
-        if (err) {
+           if (err) {
             console.error(`[Chyba yt-dlp] ${ytUrl}:`, stderr || err.message);
+            // Vypíšeme dostupné formáty do logu pro diagnostiku
+            execFile('yt-dlp', ['--cookies', '/tmp/cookies.txt', '-F', ytUrl], (e2, out2) => {
+                if (out2) console.log(`[Dostupne formaty]\n${out2}`);
+            });
             if (!res.headersSent) {
                 res.writeHead(500);
                 res.end('Error');
