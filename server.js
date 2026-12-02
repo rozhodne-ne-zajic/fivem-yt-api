@@ -26,8 +26,10 @@ function processNextJob() {
     ];
 
     // Pokud existují cookies v Secret Files, použijeme je proti blokaci bota
+    // Zkopírujeme cookies do zapisovatelné složky /tmp, aby je yt-dlp mohl uložit bez chyby Read-only
     if (fs.existsSync('/etc/secrets/cookies.txt')) {
-        args.push('--cookies', '/etc/secrets/cookies.txt');
+        fs.copyFileSync('/etc/secrets/cookies.txt', '/tmp/cookies.txt');
+        args.push('--cookies', '/tmp/cookies.txt');
     }
 
     args.push(ytUrl);
